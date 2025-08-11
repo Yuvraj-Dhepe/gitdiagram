@@ -42,8 +42,10 @@ export default function Repo() {
           username={params.username.toLowerCase()}
           repo={params.repo.toLowerCase()}
           showCustomization={!loading && !error}
-          onModify={handleModify}
-          onRegenerate={handleRegenerate}
+          onModify={(instructions) => handleModify(instructions)}
+          onRegenerate={(instructions, service, model) =>
+            handleRegenerate(instructions, service, model)
+          }
           onCopy={handleCopy}
           lastGenerated={lastGenerated}
           onExportImage={handleExportImage}

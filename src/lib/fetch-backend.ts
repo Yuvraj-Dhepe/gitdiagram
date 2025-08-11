@@ -133,6 +133,8 @@ export async function getCostOfGeneration(
   repo: string,
   instructions: string,
   github_pat?: string,
+  service?: "openai" | "ollama" | "google",
+  model?: string
 ): Promise<CostApiResponse> {
   try {
     const baseUrl =
@@ -149,6 +151,8 @@ export async function getCostOfGeneration(
         repo,
         github_pat: github_pat,
         instructions: instructions ?? "",
+        service: service ?? "openai",
+        model: model ?? "default",
       }),
     });
 

@@ -56,7 +56,12 @@ export function useDiagram(username: string, repo: string) {
   );
 
   const generateDiagram = useCallback(
-    async (instructions = "", githubPat?: string) => {
+    async (
+      instructions = "",
+      service: "openai" | "ollama" | "google" = "openai",
+      model = "default",
+      githubPat?: string
+    ) => {
       setState({
         status: "started",
         message: "Starting generation process...",
@@ -76,6 +81,8 @@ export function useDiagram(username: string, repo: string) {
             instructions,
             api_key: localStorage.getItem("openai_key") ?? undefined,
             github_pat: githubPat,
+            service,
+            model,
           }),
         });
         if (!response.ok) {
@@ -320,7 +327,11 @@ export function useDiagram(username: string, repo: string) {
     );
   };
 
-  const handleModify = async (instructions: string) => {
+  const handleModify = async (
+    instructions: string,
+    service: "openai" | "ollama" | "google",
+    model: string
+  ) => {
     if (isExampleRepo(repo)) {
       setError("Example repositories cannot be modified.");
       return;
@@ -331,7 +342,7 @@ export function useDiagram(username: string, repo: string) {
     setCost("");
     try {
       // Start streaming generation with instructions
-      await generateDiagram(instructions);
+      await generateDiagram(instructions, service, model);
     } catch (error) {
       console.error("Error modifying diagram:", error);
       setError("Failed to modify diagram. Please try again later.");
@@ -340,7 +351,11 @@ export function useDiagram(username: string, repo: string) {
     }
   };
 
-  const handleRegenerate = async (instructions: string) => {
+  const handleRegenerate = async (
+    instructions: string,
+    service: "openai" | "ollama" | "google",
+    model: string
+  ) => {
     if (isExampleRepo(repo)) {
       setError("Example repositories cannot be regenerated.");
       return;
@@ -352,19 +367,14 @@ export function useDiagram(username: string, repo: string) {
     try {
       const github_pat = localStorage.getItem("github_pat");
 
-      // TEMP: LET USERS HAVE INFINITE GENERATIONS
-      // const storedApiKey = localStorage.getItem("openai_key");
-
-      // Check if user has used their free generation and doesn't have an API key
-      // if (hasUsedFreeGeneration && !storedApiKey) {
-      //   setError(
-      //     "You've used your one free diagram. Please enter your API key to continue. As a student, I can't afford to keep it totally free and I hope you understand :)",
-      //   );
-      //   setLoading(false);
-      //   return;
-      // }
-
-      const costEstimate = await getCostOfGeneration(username, repo, "");
+      const costEstimate = await getCostOfGeneration(
+        username,
+        repo,
+        "",
+        github_pat ?? undefined,
+        service,
+        model
+      );
 
       if (costEstimate.error) {
         console.error("Cost estimation failed:", costEstimate.error);
@@ -375,7 +385,7 @@ export function useDiagram(username: string, repo: string) {
       setCost(costEstimate.cost ?? "");
 
       // Start streaming generation with instructions
-      await generateDiagram(instructions, github_pat ?? undefined);
+      await generateDiagram(instructions, service, model, github_pat ?? undefined);
     } catch (error) {
       console.error("Error regenerating diagram:", error);
       setError("Failed to regenerate diagram. Please try again later.");

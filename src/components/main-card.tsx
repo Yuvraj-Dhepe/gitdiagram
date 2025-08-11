@@ -8,6 +8,7 @@ import { Button } from "~/components/ui/button";
 import { Sparkles } from "lucide-react";
 import React from "react";
 import { CustomizationDropdown } from "./customization-dropdown";
+import { LlmDropdown } from "./llm-dropdown";
 import { exampleRepos } from "~/lib/exampleRepos";
 import { ExportDropdown } from "./export-dropdown";
 import { ChevronUp, ChevronDown } from "lucide-react";
@@ -19,7 +20,11 @@ interface MainCardProps {
   repo?: string;
   showCustomization?: boolean;
   onModify?: (instructions: string) => void;
-  onRegenerate?: (instructions: string) => void;
+  onRegenerate?: (
+    instructions: string,
+    service: "openai" | "ollama" | "google",
+    model: string
+  ) => void;
   onCopy?: () => void;
   lastGenerated?: Date;
   onExportImage?: () => void;
@@ -45,8 +50,12 @@ export default function MainCard({
   const [repoUrl, setRepoUrl] = useState("");
   const [error, setError] = useState("");
   const [activeDropdown, setActiveDropdown] = useState<
-    "customize" | "export" | null
+    "customize" | "export" | "llm" | null
   >(null);
+  const [service, setService] = useState<"openai" | "ollama" | "google">(
+    "openai"
+  );
+  const [model, setModel] = useState("llama3");
   const router = useRouter();
 
   useEffect(() => {
@@ -89,7 +98,7 @@ export default function MainCard({
     router.push(repoPath);
   };
 
-  const handleDropdownToggle = (dropdown: "customize" | "export") => {
+  const handleDropdownToggle = (dropdown: "customize" | "export" | "llm") => {
     setActiveDropdown(activeDropdown === dropdown ? null : dropdown);
   };
 
@@ -122,29 +131,45 @@ export default function MainCard({
               <>
                 {/* Buttons Container */}
                 <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-4">
-                  {showCustomization &&
-                    onModify &&
-                    onRegenerate &&
-                    lastGenerated && (
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleDropdownToggle("customize");
-                        }}
-                        className={`flex items-center justify-between gap-2 rounded-md border-[3px] border-black px-4 py-2 font-medium text-black transition-colors sm:max-w-[250px] ${
-                          activeDropdown === "customize"
-                            ? "bg-purple-400"
-                            : "bg-purple-300 hover:bg-purple-400"
-                        }`}
-                      >
-                        <span>Customize Diagram</span>
-                        {activeDropdown === "customize" ? (
-                          <ChevronUp size={20} />
-                        ) : (
-                          <ChevronDown size={20} />
-                        )}
-                      </button>
+                  {showCustomization && onModify && onRegenerate && lastGenerated && (
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleDropdownToggle("customize");
+                      }}
+                      className={`flex items-center justify-between gap-2 rounded-md border-[3px] border-black px-4 py-2 font-medium text-black transition-colors sm:max-w-[250px] ${
+                        activeDropdown === "customize"
+                          ? "bg-purple-400"
+                          : "bg-purple-300 hover:bg-purple-400"
+                      }`}
+                    >
+                      <span>Customize Diagram</span>
+                      {activeDropdown === "customize" ? (
+                        <ChevronUp size={20} />
+                      ) : (
+                        <ChevronDown size={20} />
+                      )}
+                    </button>
+                  )}
+
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleDropdownToggle("llm");
+                    }}
+                    className={`flex items-center justify-between gap-2 rounded-md border-[3px] border-black px-4 py-2 font-medium text-black transition-colors sm:max-w-[250px] ${
+                      activeDropdown === "llm"
+                        ? "bg-purple-400"
+                        : "bg-purple-300 hover:bg-purple-400"
+                    }`}
+                  >
+                    <span>LLM Provider</span>
+                    {activeDropdown === "llm" ? (
+                      <ChevronUp size={20} />
+                    ) : (
+                      <ChevronDown size={20} />
                     )}
+                  </button>
 
                   {onCopy && lastGenerated && onExportImage && (
                     <div className="flex flex-col items-center justify-center gap-2">
@@ -192,7 +217,9 @@ export default function MainCard({
                   {activeDropdown === "customize" && (
                     <CustomizationDropdown
                       onModify={onModify!}
-                      onRegenerate={onRegenerate!}
+                      onRegenerate={(instructions) =>
+                        onRegenerate!(instructions, service, model)
+                      }
                       lastGenerated={lastGenerated!}
                       isOpen={true}
                     />
@@ -202,6 +229,15 @@ export default function MainCard({
                       onCopy={onCopy!}
                       lastGenerated={lastGenerated!}
                       onExportImage={onExportImage!}
+                      isOpen={true}
+                    />
+                  )}
+                  {activeDropdown === "llm" && (
+                    <LlmDropdown
+                      service={service}
+                      onServiceChange={setService}
+                      model={model}
+                      onModelChange={setModel}
                       isOpen={true}
                     />
                   )}
