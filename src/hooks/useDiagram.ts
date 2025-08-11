@@ -48,12 +48,13 @@ export function useDiagram(username: string, repo: string) {
   const [showApiKeyDialog, setShowApiKeyDialog] = useState(false);
   // const [tokenCount, setTokenCount] = useState<number>(0);
   const [state, setState] = useState<StreamState>({ status: "idle" });
-  const [hasUsedFreeGeneration, setHasUsedFreeGeneration] = useState<boolean>(
-    () => {
-      if (typeof window === "undefined") return false;
-      return localStorage.getItem("has_used_free_generation") === "true";
-    },
-  );
+  const [hasUsedFreeGeneration, setHasUsedFreeGeneration] = useState<boolean>(false);
+
+  useEffect(() => {
+    setHasUsedFreeGeneration(
+      localStorage.getItem("has_used_free_generation") === "true"
+    );
+  }, []);
 
   const generateDiagram = useCallback(
     async (
