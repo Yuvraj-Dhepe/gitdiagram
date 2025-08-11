@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 
@@ -26,9 +25,9 @@ export function LlmDropdown({
     <div className="rounded-md border-2 border-black bg-purple-200 p-4">
       <div className="space-y-4">
         <div>
-          <Label htmlFor="llm-service" className="font-bold text-black">
+          <label htmlFor="llm-service" className="font-bold text-black">
             LLM Provider
-          </Label>
+          </label>
           <div className="mt-2 flex space-x-2">
             <Button
               onClick={() => onServiceChange("openai")}
@@ -68,9 +67,9 @@ export function LlmDropdown({
 
         {service === "ollama" && (
           <div>
-            <Label htmlFor="ollama-model" className="font-bold text-black">
+            <label htmlFor="ollama-model" className="font-bold text-black">
               Ollama Model Name
-            </Label>
+            </label>
             <Input
               id="ollama-model"
               value={model}
